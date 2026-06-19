@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<link rel="icon" href="pngtree-pink-heart-icon-png-image_15583198.png.avif">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eylül & Eren</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --rose:#c0566a;
+  --rose-light:#f7dde3;
+  --ink:#1a1015;
+  --muted:#8a7a80;
+  --cream:#fdf8f5;
+  --warm:#f5ede8;
+}
+html{scroll-behavior:smooth}
+body{
+  font-family:'DM Sans',sans-serif;
+  background:var(--cream);
+  color:var(--ink);
+  overflow-x:hidden;
+}
+
+/* Fotoğraf kutularının dışına taşmaları engellemek için */
+.photo-main, .photo-sm {
+  position: relative;
+  overflow: hidden; 
+}
+
+/* Fotoğrafların kutuyu mükemmel şekilde kaplaması için */
+.grid-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover; /* Fotoğrafı sünündürmeden/yamultmadan kutuya sığdırır */
+  object-position: center; /* Fotoğrafı tam ortalayarak kırpar */
+  display: block;
+}
+
+/* ── CANVAS ── */
+#canvas{
+  position:fixed;top:0;left:0;width:100%;height:100%;
+  pointer-events:none;z-index:0;opacity:.5;
+}
+
+/* ── NAV ── */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:20px 48px;
+  background:rgba(253,248,245,.85);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid rgba(192,86,106,.12);
+  transition:all .3s;
+}
+.nav-logo{
+  font-family:'Playfair Display',serif;
+  font-size:1.1rem;color:var(--rose);letter-spacing:2px;
+}
+.nav-links{display:flex;gap:28px}
+.nav-links a{
+  font-size:.8rem;letter-spacing:2px;text-transform:uppercase;
+  color:var(--muted);text-decoration:none;transition:color .2s;
+}
+.nav-links a:hover{color:var(--rose)}
+
+/* ── HERO ── */
+.hero{
+  position:relative;z-index:1;
+  min-height:100vh;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:40px 24px;
+  overflow:hidden;
+}
+.hero-eyebrow{
+  font-size:.72rem;letter-spacing:5px;text-transform:uppercase;
+  color:var(--rose);margin-bottom:28px;opacity:0;
+  animation:fadeUp .8s .2s forwards;
+}
+.hero-names{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(5rem,14vw,11rem);
+  line-height:.88;
+  letter-spacing:-2px;
+  opacity:0;animation:fadeUp .9s .4s forwards;
+}
+.hero-names em{
+  display:block;
+  font-style:italic;font-weight:400;
+  font-size:.42em;color:var(--rose);
+  letter-spacing:0px;line-height:1.5;
+}
+.hero-sub{
+  margin-top:36px;
+  font-size:1rem;color:var(--muted);
+  line-height:1.9;max-width:480px;
+  opacity:0;animation:fadeUp .8s .6s forwards;
+}
+.hero-counter{
+  margin-top:44px;
+  display:flex;gap:0;
+  opacity:0;animation:fadeUp .8s .8s forwards;
+}
+.hc-item{
+  padding:22px 36px;text-align:center;
+  border-left:1px solid rgba(192,86,106,.2);
+}
+.hc-item:first-child{border-left:none}
+.hc-num{
+  font-family:'Playfair Display',serif;
+  font-size:2.8rem;font-weight:700;color:var(--rose);
+  display:block;line-height:1;
+}
+.hc-label{
+  font-size:.65rem;letter-spacing:3px;text-transform:uppercase;
+  color:var(--muted);margin-top:6px;display:block;
+}
+.scroll-hint{
+  position:absolute;bottom:36px;
+  font-size:.7rem;letter-spacing:3px;text-transform:uppercase;
+  color:var(--muted);
+  opacity:0;animation:fadeIn 1s 1.4s forwards;
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+}
+.scroll-hint::after{
+  content:'';width:1px;height:40px;
+  background:linear-gradient(var(--rose),transparent);
+  animation:scrollLine 2s 1.6s infinite;
+}
+@keyframes scrollLine{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1)}100%{transform:scaleY(0);transform-origin:bottom}}
+
+/* ── DIVIDER ── */
+.divider{
+  position:relative;z-index:1;
+  display:flex;align-items:center;gap:16px;
+  padding:0 48px;margin:0 auto;max-width:900px;
+}
+.divider-line{flex:1;height:1px;background:rgba(192,86,106,.15)}
+.divider-mark{
+  font-family:'Playfair Display',serif;
+  font-size:1.2rem;color:var(--rose);font-style:italic;
+}
+
+/* ── SECTIONS ── */
+section{
+  position:relative;z-index:1;
+  padding:100px 48px;max-width:1100px;margin:0 auto;
+}
+.section-eyebrow{
+  font-size:.68rem;letter-spacing:5px;text-transform:uppercase;
+  color:var(--rose);margin-bottom:16px;
+}
+.section-title{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(2.2rem,4vw,3.4rem);
+  line-height:1.1;margin-bottom:20px;
+}
+.section-body{
+  color:var(--muted);font-size:1rem;line-height:1.9;
+  max-width:560px;
+}
+
+/* ── STATS STRIP ── */
+.stats-strip{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  border:1px solid rgba(192,86,106,.18);
+  border-radius:16px;overflow:hidden;
+  margin-top:60px;
+}
+.stat-cell{
+  padding:36px 28px;text-align:center;
+  border-right:1px solid rgba(192,86,106,.12);
+  background:rgba(255,255,255,.6);
+  transition:background .2s;
+}
+.stat-cell:last-child{border-right:none}
+.stat-cell:hover{background:var(--rose-light)}
+.stat-big{
+  font-family:'Playfair Display',serif;
+  font-size:2.4rem;font-weight:700;color:var(--rose);
+}
+.stat-desc{font-size:.8rem;color:var(--muted);margin-top:6px;line-height:1.5}
+
+/* ── PHOTO GRID ── */
+.photo-section{
+  position:relative;z-index:1;
+  padding:80px 48px;max-width:1100px;margin:0 auto;
+}
+.photo-grid{
+  display:grid;
+  grid-template-columns:1.4fr 1fr;
+  grid-template-rows:auto auto;
+  gap:16px;margin-top:48px;
+}
+.photo-main{
+  grid-row:1/3;
+  height:540px;border-radius:20px;
+  background:var(--warm);
+  display:flex;align-items:center;justify-content:center;
+  overflow:hidden;position:relative;
+  border:1px solid rgba(192,86,106,.15);
+}
+.photo-sm{
+  height:256px;border-radius:20px;
+  background:var(--warm);
+  display:flex;align-items:center;justify-content:center;
+  overflow:hidden;position:relative;
+  border:1px solid rgba(192,86,106,.15);
+}
+.photo-main img,.photo-sm img{
+  width:100%;height:100%;object-fit:cover;
+  display:block;
+}
+.photo-placeholder{
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  color:rgba(192,86,106,.5);font-size:.8rem;letter-spacing:2px;
+  text-transform:uppercase;
+}
+.photo-placeholder svg{
+  width:32px;height:32px;stroke:rgba(192,86,106,.4);
+  stroke-width:1;fill:none;
+}
+.photo-caption{
+  position:absolute;bottom:0;left:0;right:0;
+  padding:20px;
+  background:linear-gradient(transparent,rgba(26,16,21,.6));
+  color:white;font-size:.78rem;letter-spacing:1px;
+  text-transform:uppercase;
+}
+
+/* ── QUOTE ── */
+.quote-section{
+  position:relative;z-index:1;
+  padding:120px 48px;text-align:center;
+  background:var(--rose);
+  overflow:hidden;
+}
+.quote-section::before{
+  content:'❝';
+  position:absolute;top:-20px;left:50%;transform:translateX(-50%);
+  font-size:14rem;color:rgba(255,255,255,.08);
+  font-family:'Playfair Display',serif;line-height:1;
+}
+.quote-text{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(1.8rem,4vw,3rem);
+  color:white;line-height:1.3;
+  max-width:760px;margin:0 auto;
+  font-style:italic;font-weight:400;
+}
+.quote-attr{
+  margin-top:28px;font-size:.75rem;letter-spacing:4px;
+  text-transform:uppercase;color:rgba(255,255,255,.6);
+}
+
+/* ── MILESTONES ── */
+.timeline{margin-top:60px;position:relative}
+.timeline::before{
+  content:'';
+  position:absolute;left:0;top:0;bottom:0;
+  width:1px;background:rgba(192,86,106,.2);
+}
+.tl-item{
+  display:grid;grid-template-columns:140px 1fr;
+  gap:32px;padding:32px 0 32px 40px;
+  position:relative;
+  border-bottom:1px solid rgba(192,86,106,.08);
+  transition:background .2s;
+}
+.tl-item:last-child{border-bottom:none}
+.tl-dot{
+  position:absolute;left:-5px;top:40px;
+  width:11px;height:11px;border-radius:50%;
+  background:var(--rose);
+  box-shadow:0 0 0 4px var(--cream);
+}
+.tl-date{
+  font-family:'Playfair Display',serif;
+  font-size:.95rem;color:var(--rose);font-style:italic;
+}
+.tl-title{font-size:1rem;font-weight:500;margin-bottom:6px}
+.tl-body{font-size:.88rem;color:var(--muted);line-height:1.7}
+
+/* ── COMING SOON ── */
+.soon-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:16
+  px;margin-top:48px;
+}
+
+
+.soon-card{
+  padding:32px 24px;
+  border:1px solid rgba(192,86,106,.15);
+  border-radius:16px;
+  background:rgba(255,255,255,.5);
+  text-align:center;transition:all .2s;
+  text-decoration:none;display:block;
+  cursor:pointer;
+}
+.soon-card:hover{
+  border-color:var(--rose);
+  background:var(--rose-light);
+  transform:translateY(-3px);
+}
+.soon-card:hover .soon-arrow{opacity:1;transform:translateX(0)}
+.soon-icon{font-size:1.8rem;margin-bottom:12px}
+.soon-label{font-size:.78rem;letter-spacing:2px;text-transform:uppercase;color:var(--muted)}
+.soon-arrow{
+  display:block;margin-top:10px;
+  font-size:.72rem;letter-spacing:1px;color:var(--rose);
+  opacity:0;transform:translateX(-4px);
+  transition:all .2s;
+}
+
+/* ── FOOTER ── */
+footer{
+  position:relative;z-index:1;
+  text-align:center;padding:80px 24px;
+  border-top:1px solid rgba(192,86,106,.12);
+}
+.footer-names{
+  font-family:'Playfair Display',serif;
+  font-size:2rem;margin-bottom:8px;
+  color:var(--rose);
+}
+.footer-date{
+  font-size:.72rem;letter-spacing:4px;text-transform:uppercase;
+  color:var(--muted);
+}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+.reveal{opacity:0;transform:translateY(30px);transition:opacity .8s ease,transform .8s ease}
+.reveal.visible{opacity:1;transform:none}
+
+@media(max-width:768px){
+  nav{padding:16px 20px}
+  .nav-links{display:none}
+  section{padding:64px 20px}
+  .stats-strip{grid-template-columns:repeat(2,1fr)}
+  .photo-grid{grid-template-columns:1fr;grid-template-rows:auto}
+  .photo-main{grid-row:auto;height:340px}
+  .hero-counter{flex-wrap:wrap;justify-content:center}
+  .hc-item{padding:16px 24px}
+  .tl-item{grid-template-columns:100px 1fr;gap:16px;padding-left:28px}
+  .quote-section{padding:80px 24px}
+}
+::selection {
+  background-color: #ff69b4; /* Canlı pembe arka plan */
+  color: #ffffff;            /* Pembe üzerindeki yazı rengi (beyaz) */
+}
+/* Tarayıcının sağındaki kaydırma çubuğunun genişliği */
+::-webkit-scrollbar {
+  width: 10px;
+}
+
+/* Çubuğun arkasındaki yol (arka plan) */
+::-webkit-scrollbar-track {
+  background: #f1f1f1; 
+}
+ 
+/* Kaydırdığımız o hareketli çubuğun kendisi */
+::-webkit-scrollbar-thumb {
+  background: #ff69b4; /* Seçim renginle aynı pembe! */
+  border-radius: 5px;   /* Köşeleri oval yapar */
+}
+
+/* Üzerine fareyle gelince tıklandığında alacağı renk */
+::-webkit-scrollbar-thumb:hover {
+  background: #e91e63; 
+}
+</style>
+<meta name="theme-color" content="#ff69b4">
+</head>
+<body>
+
+<canvas id="canvas"></canvas>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">E & E</div>
+  <div class="nav-links">
+    <a href="#hikaye">Hikâye</a>
+    <a href="#anlar">Anlar</a>
+    <a href="#gunler">Günler</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <p class="hero-eyebrow">03 Mart 2025'ten beri</p>
+  <h1 class="hero-names">
+    Eren
+    <em>&amp;</em>
+    Eylül
+  </h1>
+  <p class="hero-sub">Her aşk hikâyesi güzeldir. Ama bazı hikâyeler, geçen zamanı bile anlamlı kılar.</p>
+  <div class="hero-counter">
+    <div class="hc-item"><span class="hc-num" id="hDays">0</span><span class="hc-label">Gün</span></div>
+    <div class="hc-item"><span class="hc-num" id="hHours">0</span><span class="hc-label">Saat</span></div>
+    <div class="hc-item"><span class="hc-num" id="hMins">0</span><span class="hc-label">Dakika</span></div>
+    <div class="hc-item"><span class="hc-num" id="hSecs">0</span><span class="hc-label">Saniye</span></div>
+  </div>
+  <div class="scroll-hint">Kaydır</div>
+</div>
+
+<div class="divider"><div class="divider-line"></div><div class="divider-mark">✦</div><div class="divider-line"></div></div>
+
+<!-- HIKAYE -->
+<section id="hikaye">
+  <div class="reveal">
+    <p class="section-eyebrow">Başlangıç</p>
+    <h2 class="section-title">Bu hikâye nasıl başladı?</h2>
+    <p class="section-body">Herzamanki gibi gittiğin bi deneme değil mi belki oyle ama ya değilse</p>
+  </div>
+  <div class="stats-strip reveal" style="margin-top:60px">
+    <div class="stat-cell">
+      <div class="stat-big" id="statDays">0</div>
+      <div class="stat-desc">Gün birlikte</div>
+    </div>
+    <div class="stat-cell">
+      <div class="stat-big" id="statHours">0</div>
+      <div class="stat-desc">Saat yan yana</div>
+    </div>
+    <div class="stat-cell">
+      <div class="stat-big" id="statMins">0</div>
+      <div class="stat-desc">Dakika anı biriktirdik</div>
+    </div>
+    <div class="stat-cell">
+      <div class="stat-big" id="statSecs">0</div>
+      <div class="stat-desc">Saniye ve sayıyoruz</div>
+    </div>
+  </div>
+</section>
+
+<!-- QUOTE -->
+<div class="quote-section reveal">
+  <p class="quote-text">Bir İnsanı 25 - 9 - 3 Sevmek Nasıl Mümkün Olabilir </p>
+  <p class="quote-attr">03.03.2025 — Sonsuzluğa</p>
+</div>
+
+<!-- PHOTOS -->
+<div class="photo-section" id="anlar">
+  <div class="reveal">
+    <p class="section-eyebrow">Anılar</p>
+    <h2 class="section-title">Birlikte yaşanan anlar</h2>
+  </div>
+  <div class="photo-grid reveal">
+    
+    <div class="photo-main" id="photoMain">
+      <img src="PHOTO-2026-06-15-15-50-57 2.jpg" alt="Ana Fotoğraf" class="grid-image">
+    </div>
+    
+    <div class="photo-sm" id="photo2">
+      <img src="kızılay.jpg" alt="Kızılay" class="grid-image">
+    </div>
+    
+    <div class="photo-sm" id="photo3">
+      <img src="PHOTO-2026-06-15-15-50-57.jpg" alt="Anı Fotoğrafı 3" class="grid-image">
+    </div>
+
+  </div>
+</div>
+<!-- TIMELINE -->
+<section id="gunler">
+  <div class="reveal">
+    <p class="section-eyebrow">Günler</p>
+    <h2 class="section-title">Birlikte yaşadıklarımız</h2>
+    <p class="section-body">Her tarih bir anı, her an bir hazine.</p>
+  </div>
+  <div class="timeline reveal">
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-date">03.03.2025</div>
+      <div>
+        <div class="tl-title">İlk gün</div>
+        <div class="tl-body">Her şeyin başladığı o gün. İlk öpücükle başlayan macera.</div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-date">19.07.2025</div>
+      <div>
+        <div class="tl-title">Kızılay</div>
+        <div class="tl-body">İlk defa beraber kızılaya gitmemiz sanki dün gibi değil mi</div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-date">22.07.2025</div>
+      <div>
+        <div class="tl-title">İlk Aquapark</div>
+        <div class="tl-body">Beni ikna etmek için çok uğraşmıştın hatırlıyor musun</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMING SOON -->
+<section>
+  <div class="reveal">
+    <p class="section-eyebrow">Yakında</p>
+    <h2 class="section-title">Daha çok şey geliyor</h2>
+  </div>
+  <div class="soon-grid reveal">
+    <a href="#" class="soon-card"><div class="soon-icon">📸</div><div class="soon-label">Galeri</div><span class="soon-arrow">Yakında →</span></a>
+    <a href="#" class="soon-card"><div class="soon-icon">🗓️</div><div class="soon-label">Özel Günler</div><span class="soon-arrow">Yakında →</span></a>
+    <a href="#" class="soon-card"><div class="soon-icon">💌</div><div class="soon-label">Mektuplar</div><span class="soon-arrow">Yakında →</span></a>
+    <a href="#" class="soon-card"><div class="soon-icon">✨</div><div class="soon-label">Sürprizler</div><span class="soon-arrow">Yakında →</span></a>
+    <a href="#" class="soon-card"><div class="soon-icon">🎵</div><div class="soon-label">Müzik Listesi</div><span class="soon-arrow">Yakında →</span></a>
+    <a href="#" class="soon-card"><div class="soon-icon">🗺️</div><div class="soon-label">Gittiğimiz Yerler</div><span class="soon-arrow">Yakında →</span></a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-names">Eren & Eylül</div>
+  <div class="footer-date">03.03.2025 — Hâlâ sayıyoruz</div>
+</footer>
+
+<script>
+/* ── PARTICLE CANVAS ── */
+const canvas=document.getElementById('canvas');
+const ctx=canvas.getContext('2d');
+let W,H,particles=[];
+function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight}
+resize();window.addEventListener('resize',resize);
+
+class Particle{
+  constructor(){this.reset()}
+  reset(){
+    this.x=Math.random()*W;
+    this.y=Math.random()*H;
+    this.r=Math.random()*2+.5;
+    this.vx=(Math.random()-.5)*.3;
+    this.vy=-Math.random()*.4-.1;
+    this.alpha=Math.random()*.5+.1;
+    this.life=0;this.maxLife=Math.random()*200+150;
+  }
+  draw(){
+    ctx.save();
+    ctx.globalAlpha=this.alpha*(1-this.life/this.maxLife);
+    ctx.fillStyle='#c0566a';
+    ctx.beginPath();
+    /* tiny heart */
+    const s=this.r;
+    ctx.arc(this.x-s*.5,this.y,s*.7,Math.PI,0);
+    ctx.arc(this.x+s*.5,this.y,s*.7,Math.PI,0);
+    ctx.lineTo(this.x,this.y+s*1.6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+  update(){
+    this.x+=this.vx;this.y+=this.vy;this.life++;
+    if(this.life>this.maxLife)this.reset();
+  }
+}
+
+for(let i=0;i<60;i++){const p=new Particle();p.life=Math.random()*p.maxLife;particles.push(p)}
+
+function animate(){
+  ctx.clearRect(0,0,W,H);
+  particles.forEach(p=>{p.update();p.draw()});
+  requestAnimationFrame(animate);
+}
+animate();
+
+/* ── COUNTER ── */
+const start=new Date('2025-03-03T00:00:00');
+function pad(n){return String(Math.floor(n)).padStart(2,'0')}
+function fmtBig(n){
+  const v=Math.floor(n);
+  if(v>=1000000)return(v/1000000).toFixed(1)+'M';
+  if(v>=1000)return(v/1000).toFixed(1)+'K';
+  return v.toLocaleString('tr-TR');
+}
+function update(){
+  const diff=new Date()-start;
+  const totalSecs=diff/1000;
+  const d=Math.floor(totalSecs/86400);
+  const h=Math.floor(totalSecs/3600);
+  const m=Math.floor(totalSecs/60);
+  const s=Math.floor(totalSecs);
+  const rem=diff;
+  const rh=Math.floor((rem%(86400000))/3600000);
+  const rm=Math.floor((rem%3600000)/60000);
+  const rs=Math.floor((rem%60000)/1000);
+
+  document.getElementById('hDays').textContent=d.toLocaleString('tr-TR');
+  document.getElementById('hHours').textContent=pad(rh);
+  document.getElementById('hMins').textContent=pad(rm);
+  document.getElementById('hSecs').textContent=pad(rs);
+
+  document.getElementById('statDays').textContent=d.toLocaleString('tr-TR');
+  document.getElementById('statHours').textContent=fmtBig(h);
+  document.getElementById('statMins').textContent=fmtBig(m);
+  document.getElementById('statSecs').textContent=fmtBig(s);
+}
+update();setInterval(update,1000);
+
+/* ── SCROLL REVEAL ── */
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible')});
+},{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+</script>
+</body>
+</html>
